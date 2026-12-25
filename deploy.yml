@@ -3,8 +3,8 @@
   hosts: all   # cambia a 'all' o el grupo de tu inventario
   become: true
   vars:
-    docker_users:
-      - oloco                 # usuario(s) a añadir al grupo docker (ajusta)
+    # Docker group membership is effectively root-equivalent; opt in explicitly.
+    docker_users: []
     docker_packages:
       - docker-ce
       - docker-ce-cli
@@ -24,11 +24,13 @@
       }
   tasks:
 
-    - name: Comprobar que estamos en Debian/Ubuntu
+    - name: Comprobar Ubuntu 24.04 amd64
       ansible.builtin.assert:
         that:
-          - ansible_facts['os_family'] == 'Debian'
-        fail_msg: "Este playbook está diseñado para sistemas Debian/Ubuntu."
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] == '24.04'
+          - ansible_facts['architecture'] == 'x86_64'
+        fail_msg: "Este playbook está diseñado para Ubuntu 24.04 amd64."
 
     - name: Instalar dependencias necesarias
       ansible.builtin.apt:
